@@ -1,4 +1,7 @@
-use zed_extension_api::{self as zed, settings::LspSettings, LanguageServerId, Result};
+use zed_extension_api::{
+    self as zed, serde_json, settings::LspSettings, DebugAdapterBinary, DebugConfig, DebugRequest, DebugScenario, DebugTaskDefinition, LanguageServerId,
+    Result, StartDebuggingRequestArguments, StartDebuggingRequestArgumentsRequest,
+};
 
 struct BurnExtension;
 
@@ -33,6 +36,63 @@ impl zed::Extension for BurnExtension {
             args,
             env: worktree.shell_env(),
         })
+    }
+
+    fn get_dap_binary(
+        &mut self,
+        adapter_name: String,
+        config: DebugTaskDefinition,
+        user_provided_debug_adapter_path: Option<String>,
+        worktree: &zed::Worktree,
+    ) -> Result<DebugAdapterBinary, String> {
+        let json: serde_json::Value = serde_json::from_str(&config.config).map_err(|e| format!("the Burn debug configuration is not valid JSON: {e}"))?;
+        let request = self.dap_request_kind(adapter_name, json.clone())?;
+        let cwd = json
+            .get("cwd")
+            .and_then(|v| v.as_str())
+            .map(String::from)
+            .or_else(|| Some(worktree.root_path()));
+        Ok(DebugAdapterBinary {
+            command: Some(user_provided_debug_adapter_path.unwrap_or_else(|| Self::find_burn(worktree))),
+            arguments: vec!["debug".to_string(), "--dap".to_string()],
+            envs: worktree.shell_env(),
+            cwd,
+            connection: None,
+            request_args: StartDebuggingRequestArguments {
+                configuration: config.config,
+                request,
+            },
+        })
+    }
+
+    fn dap_request_kind(&mut self, _adapter_name: String, config: serde_json::Value) -> Result<StartDebuggingRequestArgumentsRequest, String> {
+        match config.get("request").and_then(|v| v.as_str()) {
+            Some("launch") => Ok(StartDebuggingRequestArgumentsRequest::Launch),
+            Some(other) => Err(format!("Burn programs are debugged with \"request\": \"launch\", not \"{other}\"")),
+            None => Err("the Burn debug configuration needs \"request\": \"launch\"".to_string()),
+        }
+    }
+
+    fn dap_config_to_scenario(&mut self, config: DebugConfig) -> Result<DebugScenario, String> {
+        match config.request {
+            DebugRequest::Launch(launch) => {
+                let json = serde_json::json!({
+                    "request": "launch",
+                    "program": launch.program,
+                    "args": launch.args,
+                    "cwd": launch.cwd,
+                    "stopOnEntry": config.stop_on_entry.unwrap_or(false),
+                });
+                Ok(DebugScenario {
+                    label: config.label,
+                    adapter: config.adapter,
+                    build: None,
+                    config: json.to_string(),
+                    tcp_connection: None,
+                })
+            }
+            DebugRequest::Attach(_) => Err("Burn programs are launched by the debugger; attaching is not supported".to_string()),
+        }
     }
 }
 
