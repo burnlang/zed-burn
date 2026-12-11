@@ -30,6 +30,27 @@ Zed's settings:
 }
 ```
 
+## Debugging
+
+The extension adds a **Burn** debug adapter that runs `burn debug --dap` (Burn with the debugger, from December
+2026): breakpoints, stepping, the call stack and variables. Start a session from the debug panel (**debugger: start**)
+with the Burn adapter and a program, or add it to `.zed/debug.json`:
+
+```json
+[
+  {
+    "label": "Debug app",
+    "adapter": "Burn",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/src/main.bn",
+    "args": []
+  }
+]
+```
+
+`stopOnEntry` stops at the first line. The program's output appears in the debug console, and it gets an empty
+standard input.
+
 ## Updating the grammar
 
 `extension.toml` pins the grammar to a commit of tree-sitter-burn. After a grammar change, set `rev` to the new

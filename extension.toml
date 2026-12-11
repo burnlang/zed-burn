@@ -3,12 +3,15 @@ name = "Burn"
 version = "26.5.0"
 schema_version = 1
 authors = ["S42yt <songoku42@outlook.de>"]
-description = "Burn language support: tree-sitter highlighting and the Burn language server"
+description = "Burn language support: tree-sitter highlighting, the Burn language server and the debugger"
 repository = "https://github.com/burnlang/zed-burn"
 
 [language_servers.burn]
 name = "Burn Language Server"
 languages = ["Burn"]
+
+[debug_adapters.Burn]
+schema_path = "debug_adapter_schemas/Burn.json"
 
 [grammars.burn]
 repository = "https://github.com/burnlang/tree-sitter-burn"
