@@ -15,4 +15,4 @@ schema_path = "debug_adapter_schemas/Burn.json"
 
 [grammars.burn]
 repository = "https://github.com/burnlang/tree-sitter-burn"
-rev = "2b53620ae2275a6a1e552ee699a273389db06fde"
+rev = "b8b098e6c54653152fe0b58756aad345e0859b20"
