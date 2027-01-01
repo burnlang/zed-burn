@@ -1,8 +1,8 @@
 name: Release
 
 # Run it from the Actions tab. It creates the tag v<version> from extension.toml and a GitHub release. When the
-# COMMITTER_TOKEN secret is set, it then opens a pull request to zed-industries/extensions that moves the Burn
-# extension to that tag, which is how Zed publishes extension updates. Bump the version in extension.toml and
+# COMMITTER_TOKEN secret is set, it then opens a pull request from the fork burnlang/extensions to
+# zed-industries/extensions that moves the Burn extension to that tag, which is how Zed publishes extension updates. Bump the version in extension.toml and
 # Cargo.toml first; a version that already has a tag is refused.
 
 on:
@@ -51,3 +51,4 @@ jobs:
         with:
           extension-name: burn
           tag: v${{ steps.version.outputs.version }}
+          push-to: burnlang/extensions
